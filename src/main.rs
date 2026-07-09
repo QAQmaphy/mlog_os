@@ -8,12 +8,21 @@ mod vga_buffer;
 use core::panic::PanicInfo;
 mod serial;
 
+#[cfg(not(test))]
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
     println!("{}", _info);
     loop {}
 }
 
+#[cfg(test)]
+#[panic_handler]
+fn panic(info: &PanicInfo) -> ! {
+    serial_println!("[failed]\n");
+    serial_println!("[Error: {}\n", info);
+    exit_qemu(QemuExitCode::Failed);
+    loop {}
+}
 //使用no_mangle来实现禁用名称重整,来保证编译器输出一个_start的函数
 //使用"C"来保证编译器使用c语言的调用约定
 #[unsafe(no_mangle)]
@@ -41,13 +50,24 @@ pub fn exit_qemu(exit_code: QemuExitCode) {
 pub fn test_runner(tests: &[&dyn Fn()]) {
     serial_println!("Running {} tests", tests.len());
     for test in tests {
-        test();
+        test.run();
     }
     exit_qemu(QemuExitCode::Success);
 }
 #[test_case]
 fn trivial_assertion() {
-    serial_print!("trivial assertion...");
-    assert_eq!(1, 1);
-    serial_println!("[ok]");
+    assert_eq!(0, 1);
+}
+pub trait Testable {
+    fn run(&self) -> ();
+}
+impl<T> Testable for T
+where
+    T: Fn(),
+{
+    fn run(&self) {
+        serial_print!("{}...\t", core::any::type_name::<T>());
+        self();
+        serial_println!("[Ok]");
+    }
 }
