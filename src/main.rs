@@ -11,7 +11,7 @@ use mlog_os::println;
 #[panic_handler]
 fn panic(_info: &PanicInfo) -> ! {
     println!("{}", _info);
-    loop {}
+    mlog_os::hlt_loop();
 }
 
 #[cfg(test)]
@@ -29,5 +29,5 @@ pub extern "C" fn _start() -> ! {
     #[cfg(test)]
     test_main();
     println!("work");
-    loop {}
+    mlog_os::hlt_loop();
 }
