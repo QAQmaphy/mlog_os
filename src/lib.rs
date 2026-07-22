@@ -8,6 +8,7 @@ pub mod gdt;
 pub mod interrupts;
 pub mod serial;
 pub mod vga_buffer;
+pub mod animation;
 use core::panic::PanicInfo;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u32)]
